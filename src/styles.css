@@ -353,6 +353,7 @@ button {
 }
 
 .emissions-map-card {
+  margin-inline: -6.5vw;
   padding: clamp(16px, 3vw, 34px);
   background: var(--white);
   border: 1px solid var(--line);
@@ -360,13 +361,15 @@ button {
 }
 
 .emissions-map-wrap {
+  display: flex;
+  justify-content: center;
   overflow: hidden;
   background: #dce8e5;
 }
 
 #emissions-map {
   display: block;
-  width: 100%;
+  width: min(100%, 164vh);
   height: auto;
 }
 
@@ -728,6 +731,7 @@ button {
   }
 
   .emissions-map-card {
+    margin-inline: -20px;
     padding: 12px;
   }
 
