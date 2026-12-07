@@ -73,6 +73,58 @@
         </div>
       </section>
 
+      <section class="emissions-section" id="emissions" aria-labelledby="emissions-title">
+        <div class="emissions-heading">
+          <div>
+            <p class="section-label">Global data / 2025</p>
+            <h2 id="emissions-title">Carbon emissions by country</h2>
+          </div>
+          <p class="emissions-intro">
+            Compare annual territorial CO₂ emissions from fossil fuels and industry.
+            Select a country to see its total.
+          </p>
+        </div>
+
+        <div class="emissions-map-card">
+          <div class="emissions-map-wrap">
+            <svg
+              id="emissions-map"
+              viewBox="0 0 960 480"
+              role="img"
+              aria-labelledby="emissions-map-title emissions-map-description"
+            >
+              <title id="emissions-map-title">Annual CO₂ emissions by country in 2025</title>
+              <desc id="emissions-map-description">
+                Countries are shaded by total annual emissions. Focus or select a country for its value.
+              </desc>
+            </svg>
+          </div>
+
+          <div class="emissions-map-footer">
+            <ul class="emissions-legend" aria-label="Emissions in million tonnes of CO₂">
+              <li><span class="legend-swatch" style="--swatch: #e8f0df"></span><span>&lt; 10 Mt</span></li>
+              <li><span class="legend-swatch" style="--swatch: #c7dfbb"></span><span>10-100 Mt</span></li>
+              <li><span class="legend-swatch" style="--swatch: #f2dc7f"></span><span>100-500 Mt</span></li>
+              <li><span class="legend-swatch" style="--swatch: #f3aa61"></span><span>500-1,000 Mt</span></li>
+              <li><span class="legend-swatch" style="--swatch: #e56b46"></span><span>1,000-5,000 Mt</span></li>
+              <li><span class="legend-swatch" style="--swatch: #ad3540"></span><span>&gt; 5,000 Mt</span></li>
+              <li><span class="legend-swatch" style="--swatch: #d9e3dc"></span><span>No data</span></li>
+            </ul>
+
+            <aside class="emissions-detail" aria-live="polite">
+              <p class="emissions-kicker">Country detail</p>
+              <strong id="emissions-country">Select a country</strong>
+              <p id="emissions-value">Hover, focus or select a country on the map.</p>
+            </aside>
+          </div>
+
+          <p class="emissions-source">
+            Source: Global Carbon Project (2026), via Our World in Data. 2025 data excludes land-use change;
+            international aviation and shipping are not assigned to countries. Map boundaries: Natural Earth.
+          </p>
+        </div>
+      </section>
+
       <section class="ways-section" id="ways-to-act" aria-labelledby="ways-title">
         <div class="ways-heading">
           <p class="section-label">From awareness to action</p>

@@ -1,5 +1,6 @@
 import './styles.css';
 import * as THREE from 'three';
+import countryEmissions from './country-emissions-2025.json';
 import landData from './land-outlines.json';
 
 const host = document.querySelector('#canvas-target');
@@ -290,6 +291,52 @@ const markerObjects = markerData.map((marker) => {
   markerLayer.appendChild(label);
   marker.labelElement = label;
   return { ...marker, ring, group, label };
+});
+
+const emissionsMap = document.querySelector('#emissions-map');
+const emissionsCountry = document.querySelector('#emissions-country');
+const emissionsValue = document.querySelector('#emissions-value');
+const svgNamespace = 'http://www.w3.org/2000/svg';
+const formatMegatonnes = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+
+function emissionsColor(value) {
+  if (value === null) return '#d9e3dc';
+  if (value < 10_000_000) return '#e8f0df';
+  if (value < 100_000_000) return '#c7dfbb';
+  if (value < 500_000_000) return '#f2dc7f';
+  if (value < 1_000_000_000) return '#f3aa61';
+  if (value < 5_000_000_000) return '#e56b46';
+  return '#ad3540';
+}
+
+function showCountryEmissions(country) {
+  emissionsCountry.textContent = country.name;
+  emissionsValue.textContent = country.emissions === null
+    ? `No emissions data available for ${countryEmissions.year}.`
+    : `${formatMegatonnes.format(country.emissions / 1_000_000)} Mt CO₂ in ${countryEmissions.year}`;
+}
+
+countryEmissions.countries.forEach((country) => {
+  const path = document.createElementNS(svgNamespace, 'path');
+  path.setAttribute('d', country.path);
+  path.setAttribute('class', 'emissions-country');
+  path.setAttribute('fill', emissionsColor(country.emissions));
+  path.setAttribute('fill-rule', 'evenodd');
+  path.setAttribute('tabindex', '0');
+  path.setAttribute('role', 'button');
+  path.setAttribute('aria-label', country.emissions === null
+    ? `${country.name}: no emissions data for ${countryEmissions.year}`
+    : `${country.name}: ${formatMegatonnes.format(country.emissions / 1_000_000)} megatonnes of CO₂ in ${countryEmissions.year}`);
+  path.addEventListener('mouseenter', () => showCountryEmissions(country));
+  path.addEventListener('focus', () => showCountryEmissions(country));
+  path.addEventListener('click', () => showCountryEmissions(country));
+  path.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      showCountryEmissions(country);
+    }
+  });
+  emissionsMap.appendChild(path);
 });
 
 const signalDetails = {
