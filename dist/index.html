@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fieldnote / 13 — Climate Action</title>
+    <meta
+      name="description"
+      content="Explore climate signals and practical ways to support UN Sustainable Development Goal 13."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/assets/index-CCdSlXOU.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DHLKQ8uv.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Fieldnote 13 home">
+        <span>FIELDNOTE</span><strong>/ 13</strong>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#signals">Climate signals</a>
+        <a href="#ways-to-act">Ways to act</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="goal-label"><span>GOAL</span> 13</p>
+          <h1 id="hero-title">The climate is changing.<br /><em>The future is ours to shape.</em></h1>
+          <a
+            class="warming-link"
+            href="https://www.ipcc.ch/report/ar6/syr/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <strong>1.1°C</strong>
+            <span>Global warming in 2011–2020<br />vs. 1850–1900</span>
+            <b aria-hidden="true">↗</b>
+          </a>
+        </div>
+
+        <div class="globe-panel" aria-label="Interactive 3D globe">
+          <div class="globe-heading">
+            <span>Explore the signals</span>
+            <span>Drag to rotate</span>
+          </div>
+          <div id="canvas-target"></div>
+          <div id="marker-labels" class="marker-labels" aria-hidden="true"></div>
+
+          <div class="signal-box" id="signal-info" aria-live="polite">
+            <span class="signal-number" id="signal-number">01</span>
+            <div>
+              <p class="signal-kicker" id="signal-kicker">Arctic</p>
+              <p id="signal-text">Sea ice is retreating, reshaping habitats and accelerating warming as darker ocean replaces reflective ice.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="signal-controls" id="signals" aria-label="Climate signal controls">
+          <button class="signal-control active" type="button" data-signal="arctic" aria-pressed="true">
+            <span>1</span> Arctic
+          </button>
+          <button class="signal-control" type="button" data-signal="forest" aria-pressed="false">
+            <span>2</span> Forest
+          </button>
+          <button class="signal-control" type="button" data-signal="ocean" aria-pressed="false">
+            <span>3</span> Ocean
+          </button>
+        </div>
+      </section>
+
+      <section class="ways-section" id="ways-to-act" aria-labelledby="ways-title">
+        <div class="ways-heading">
+          <p class="section-label">From awareness to action</p>
+          <h2 id="ways-title">Ways to act</h2>
+        </div>
+
+        <div class="action-grid">
+          <button class="action-card active" type="button" data-action="emissions" aria-pressed="true">
+            <span class="action-index">01</span>
+            <h3>Cut emissions</h3>
+            <p>Shift everyday habits toward less carbon.</p>
+            <b aria-hidden="true">↗</b>
+          </button>
+          <button class="action-card" type="button" data-action="resilience" aria-pressed="false">
+            <span class="action-index">02</span>
+            <h3>Build resilience</h3>
+            <p>Prepare people and places for change.</p>
+            <b aria-hidden="true">↗</b>
+          </button>
+          <button class="action-card" type="button" data-action="local" aria-pressed="false">
+            <span class="action-index">03</span>
+            <h3>Grow local action</h3>
+            <p>Connect climate care with community.</p>
+            <b aria-hidden="true">↗</b>
+          </button>
+        </div>
+
+        <div class="next-move" aria-live="polite">
+          <span>A next move to try</span>
+          <p id="next-move-text">This week, choose one lower-carbon trip and replace it with walking, cycling or public transport.</p>
+        </div>
+      </section>
+
+      <section class="goal-footer" aria-label="UN Goal 13 resources">
+        <div>
+          <p>FIELDNOTE / CLIMATE ACTION</p>
+          <span>Explore Goal 13</span>
+        </div>
+        <a href="https://sdgs.un.org/goals/goal13" target="_blank" rel="noreferrer">
+          Official UN targets <b aria-hidden="true">↗</b>
+        </a>
+      </section>
+    </main>
+
+  </body>
+</html>
