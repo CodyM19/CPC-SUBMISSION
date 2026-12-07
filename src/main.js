@@ -1,5 +1,6 @@
 import './styles.css';
 import * as THREE from 'three';
+import landData from './land-outlines.json';
 
 const host = document.querySelector('#canvas-target');
 const markerLayer = document.querySelector('#marker-labels');
@@ -25,19 +26,6 @@ const globeGroup = new THREE.Group();
 globeGroup.rotation.set(-0.12, -1.57, -0.08);
 scene.add(globeGroup);
 
-const continentOutlines = [
-  [[-168, 65], [-154, 72], [-140, 70], [-130, 55], [-124, 49], [-123, 40], [-117, 32], [-108, 27], [-98, 19], [-90, 18], [-83, 25], [-80, 32], [-76, 35], [-70, 45], [-60, 49], [-58, 56], [-66, 60], [-75, 59], [-83, 67], [-96, 72], [-111, 72], [-124, 69], [-140, 70], [-154, 67]],
-  [[-52, 60], [-44, 60], [-39, 67], [-43, 76], [-50, 82], [-58, 79], [-61, 72]],
-  [[-81, 12], [-73, 10], [-66, 8], [-60, 4], [-51, 2], [-46, -5], [-50, -15], [-54, -24], [-60, -35], [-68, -55], [-74, -51], [-76, -39], [-80, -20], [-78, -4]],
-  [[-17, 36], [-7, 37], [8, 36], [19, 32], [33, 30], [43, 12], [50, 10], [44, -12], [38, -20], [34, -34], [18, -35], [10, -29], [2, -17], [-5, -5], [-14, 8], [-17, 20]],
-  [[-10, 36], [-10, 44], [-6, 50], [-10, 56], [-5, 59], [2, 55], [8, 58], [14, 55], [22, 58], [28, 55], [34, 48], [29, 42], [36, 36], [40, 35], [47, 40], [55, 48], [68, 55], [80, 60], [93, 58], [105, 61], [120, 54], [132, 49], [143, 50], [153, 59], [166, 61], [179, 54], [171, 45], [155, 42], [145, 38], [136, 35], [129, 31], [121, 24], [114, 22], [109, 17], [101, 15], [97, 9], [88, 21], [81, 8], [75, 8], [70, 22], [65, 25], [58, 23], [51, 27], [45, 24], [39, 16], [34, 30], [27, 35], [22, 40], [16, 38], [11, 42], [2, 41], [-4, 43]],
-  [[67, 25], [77, 29], [82, 24], [87, 21], [90, 18], [87, 8], [80, 6], [76, 14], [72, 20]],
-  [[95, 20], [105, 19], [111, 12], [119, 8], [123, 2], [131, 5], [135, 12], [129, 18], [121, 22], [113, 21], [107, 25]],
-  [[113, -11], [122, -10], [132, -12], [143, -17], [151, -25], [154, -34], [148, -39], [138, -38], [129, -34], [121, -28], [115, -21]],
-  [[130, 31], [135, 35], [141, 40], [145, 44], [142, 35], [137, 33]],
-  [[-180, -68], [-150, -72], [-110, -70], [-70, -74], [-30, -69], [10, -73], [55, -70], [95, -74], [140, -69], [180, -72], [180, -90], [-180, -90]],
-];
-
 function smoothNoise(x, y, seed) {
   const ix = Math.floor(x);
   const iy = Math.floor(y);
@@ -52,18 +40,6 @@ function smoothNoise(x, y, seed) {
   const top = THREE.MathUtils.lerp(hash(ix, iy), hash(ix + 1, iy), fadeX);
   const bottom = THREE.MathUtils.lerp(hash(ix, iy + 1), hash(ix + 1, iy + 1), fadeX);
   return THREE.MathUtils.lerp(top, bottom, fadeY);
-}
-
-function pointInOutline(longitude, latitude, outline) {
-  let inside = false;
-  for (let i = 0, j = outline.length - 1; i < outline.length; j = i, i += 1) {
-    const [xi, yi] = outline[i];
-    const [xj, yj] = outline[j];
-    const crosses = (yi > latitude) !== (yj > latitude)
-      && longitude < ((xj - xi) * (latitude - yi)) / (yj - yi) + xi;
-    if (crosses) inside = !inside;
-  }
-  return inside;
 }
 
 function ridgeStrength(longitude, latitude) {
@@ -90,8 +66,25 @@ function createEarthTextures() {
   canvas.height = height;
   const context = canvas.getContext('2d');
   const image = context.createImageData(width, height);
-  const heights = new Uint8Array(width * height);
-  const terrainHeights = new Float32Array(width * height);
+  const landCanvas = document.createElement('canvas');
+  landCanvas.width = width;
+  landCanvas.height = height;
+  const landContext = landCanvas.getContext('2d');
+  landContext.fillStyle = '#fff';
+
+  landData.outlines.forEach((outline) => {
+    landContext.beginPath();
+    outline.forEach(([longitude, latitude], index) => {
+      const x = ((longitude + 180) / 360) * width;
+      const y = ((90 - latitude) / 180) * height;
+      if (index === 0) landContext.moveTo(x, y);
+      else landContext.lineTo(x, y);
+    });
+    landContext.closePath();
+    landContext.fill();
+  });
+
+  const landPixels = landContext.getImageData(0, 0, width, height).data;
 
   for (let y = 0; y < height; y += 1) {
     const latitude = 90 - (y / height) * 180;
@@ -99,11 +92,7 @@ function createEarthTextures() {
     for (let x = 0; x < width; x += 1) {
       const longitude = (x / width) * 360 - 180;
       const index = y * width + x;
-      const coastNoise = smoothNoise(x * 0.018, y * 0.018, 2) * 2.8
-        + smoothNoise(x * 0.052, y * 0.052, 8) * 1.15;
-      const isLand = continentOutlines.some((outline) =>
-        pointInOutline(longitude + coastNoise, latitude + coastNoise * 0.55, outline)
-      );
+      const isLand = landPixels[index * 4 + 3] > 0;
       const broad = smoothNoise(x * 0.009, y * 0.012, 3);
       const detail = smoothNoise(x * 0.045, y * 0.055, 13);
       const fine = smoothNoise(x * 0.16, y * 0.19, 21);
@@ -119,36 +108,18 @@ function createEarthTextures() {
         image.data[offset] = THREE.MathUtils.lerp(dark[0], 205, latitudeTint * 0.48) * brightness;
         image.data[offset + 1] = THREE.MathUtils.lerp(dark[1], 211, latitudeTint * 0.48) * brightness;
         image.data[offset + 2] = THREE.MathUtils.lerp(dark[2], 190, latitudeTint * 0.48) * brightness;
-        heights[index] = Math.round(145 + elevation * 48);
-        terrainHeights[index] = 0.018 + (elevation + 1) * 0.065 + mountains * 0.1;
       } else {
         const depth = smoothNoise(x * 0.014, y * 0.018, 31) * 0.5
           + smoothNoise(x * 0.07, y * 0.08, 39) * 0.16;
-        image.data[offset] = 15 + (depth + 1) * 9;
-        image.data[offset + 1] = 55 + (depth + 1) * 17;
-        image.data[offset + 2] = 47 + (depth + 1) * 13;
-        heights[index] = Math.round(88 + depth * 7);
-        terrainHeights[index] = -0.012 + depth * 0.008;
+        image.data[offset] = 8 + (depth + 1) * 7;
+        image.data[offset + 1] = 25 + (depth + 1) * 13;
+        image.data[offset + 2] = 70 + (depth + 1) * 20;
       }
       image.data[offset + 3] = 255;
     }
   }
 
   context.putImageData(image, 0, 0);
-  const heightCanvas = document.createElement('canvas');
-  heightCanvas.width = width;
-  heightCanvas.height = height;
-  const heightContext = heightCanvas.getContext('2d');
-  const heightImage = heightContext.createImageData(width, height);
-  for (let i = 0; i < heights.length; i += 1) {
-    const offset = i * 4;
-    heightImage.data[offset] = heights[i];
-    heightImage.data[offset + 1] = heights[i];
-    heightImage.data[offset + 2] = heights[i];
-    heightImage.data[offset + 3] = 255;
-  }
-  heightContext.putImageData(heightImage, 0, 0);
-
   const cloudCanvas = document.createElement('canvas');
   cloudCanvas.width = 512;
   cloudCanvas.height = 256;
@@ -172,89 +143,23 @@ function createEarthTextures() {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const bumpMap = new THREE.CanvasTexture(heightCanvas);
-  bumpMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const cloudMap = new THREE.CanvasTexture(cloudCanvas);
   cloudMap.colorSpace = THREE.SRGBColorSpace;
   cloudMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  return { texture, bumpMap, cloudMap, terrainHeights, width, height };
+  return { texture, cloudMap };
 }
 
 const earthTextures = createEarthTextures();
 const globeRadius = 3;
 
-function getTerrainHeight(latitude, longitude) {
-  const x = ((((longitude + 180) / 360) * earthTextures.width) % earthTextures.width + earthTextures.width)
-    % earthTextures.width;
-  const y = THREE.MathUtils.clamp(((90 - latitude) / 180) * (earthTextures.height - 1), 0, earthTextures.height - 1);
-  const x0 = Math.floor(x);
-  const x1 = (x0 + 1) % earthTextures.width;
-  const y0 = Math.floor(y);
-  const y1 = Math.min(y0 + 1, earthTextures.height - 1);
-  const top = THREE.MathUtils.lerp(
-    earthTextures.terrainHeights[y0 * earthTextures.width + x0],
-    earthTextures.terrainHeights[y0 * earthTextures.width + x1],
-    x - x0
-  );
-  const bottom = THREE.MathUtils.lerp(
-    earthTextures.terrainHeights[y1 * earthTextures.width + x0],
-    earthTextures.terrainHeights[y1 * earthTextures.width + x1],
-    x - x0
-  );
-  return THREE.MathUtils.lerp(top, bottom, y - y0);
-}
-
-function createTerrainGeometry(offset = 0, elevationScale = 1, clampOcean = false) {
-  const geometry = new THREE.SphereGeometry(globeRadius, 384, 192);
-  const positions = geometry.attributes.position;
-  const uvs = geometry.attributes.uv;
-
-  for (let i = 0; i < positions.count; i += 1) {
-    const u = uvs.getX(i);
-    const v = uvs.getY(i);
-    const x = u * earthTextures.width;
-    const y = (1 - v) * (earthTextures.height - 1);
-    const x0 = Math.floor(x) % earthTextures.width;
-    const x1 = (x0 + 1) % earthTextures.width;
-    const y0 = Math.floor(y);
-    const y1 = Math.min(y0 + 1, earthTextures.height - 1);
-    const xMix = x - Math.floor(x);
-    const yMix = y - y0;
-    const top = THREE.MathUtils.lerp(
-      earthTextures.terrainHeights[y0 * earthTextures.width + x0],
-      earthTextures.terrainHeights[y0 * earthTextures.width + x1],
-      xMix
-    );
-    const bottom = THREE.MathUtils.lerp(
-      earthTextures.terrainHeights[y1 * earthTextures.width + x0],
-      earthTextures.terrainHeights[y1 * earthTextures.width + x1],
-      xMix
-    );
-    const elevation = THREE.MathUtils.lerp(top, bottom, yMix);
-    const length = Math.sqrt(
-      positions.getX(i) ** 2 + positions.getY(i) ** 2 + positions.getZ(i) ** 2
-    );
-    const relief = clampOcean ? Math.max(0, elevation) * elevationScale : elevation * elevationScale;
-    const radius = globeRadius + offset + relief;
-    positions.setXYZ(
-      i,
-      (positions.getX(i) / length) * radius,
-      (positions.getY(i) / length) * radius,
-      (positions.getZ(i) / length) * radius
-    );
-  }
-
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
-  return geometry;
+function createSphereGeometry(offset = 0) {
+  return new THREE.SphereGeometry(globeRadius + offset, 384, 192);
 }
 
 const globe = new THREE.Mesh(
-  createTerrainGeometry(),
+  createSphereGeometry(),
   new THREE.MeshStandardMaterial({
     map: earthTextures.texture,
-    bumpMap: earthTextures.bumpMap,
-    bumpScale: 0.018,
     roughness: 0.94,
     metalness: 0,
   })
@@ -262,7 +167,7 @@ const globe = new THREE.Mesh(
 globeGroup.add(globe);
 
 const clouds = new THREE.Mesh(
-  createTerrainGeometry(0.035, 0.9, true),
+  createSphereGeometry(0.035),
   new THREE.MeshStandardMaterial({
     map: earthTextures.cloudMap,
     transparent: true,
@@ -275,7 +180,7 @@ clouds.rotation.set(0.08, 0.1, 0);
 globeGroup.add(clouds);
 
 const atmosphere = new THREE.Mesh(
-  createTerrainGeometry(0.065, 0.9, true),
+  createSphereGeometry(0.065),
   new THREE.ShaderMaterial({
     vertexShader: `
       varying vec3 vNormal;
@@ -306,13 +211,45 @@ globeGroup.add(atmosphere);
 function latLonToVector(latitude, longitude) {
   const lat = THREE.MathUtils.degToRad(latitude);
   const lon = THREE.MathUtils.degToRad(longitude);
-  const radius = globeRadius + getTerrainHeight(latitude, longitude) + 0.025;
+  const radius = globeRadius + 0.025;
   return new THREE.Vector3(
     radius * Math.cos(lat) * Math.cos(lon),
     radius * Math.sin(lat),
     -radius * Math.cos(lat) * Math.sin(lon)
   );
 }
+
+const graticule = new THREE.Group();
+const graticuleMaterial = new THREE.LineBasicMaterial({
+  color: '#a9c8dd',
+  transparent: true,
+  opacity: 0.3,
+  depthWrite: false,
+});
+
+for (let latitude = -75; latitude <= 75; latitude += 15) {
+  const points = [];
+  for (let longitude = -180; longitude <= 180; longitude += 2) {
+    points.push(latLonToVector(latitude, longitude));
+  }
+  graticule.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(points),
+    graticuleMaterial
+  ));
+}
+
+for (let longitude = -180; longitude < 180; longitude += 15) {
+  const points = [];
+  for (let latitude = -90; latitude <= 90; latitude += 2) {
+    points.push(latLonToVector(latitude, longitude));
+  }
+  graticule.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(points),
+    graticuleMaterial
+  ));
+}
+
+globeGroup.add(graticule);
 
 const markerData = [
   { id: 'arctic', number: '1', label: 'ARCTIC', position: latLonToVector(72, 12) },
