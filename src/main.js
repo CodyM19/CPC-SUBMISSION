@@ -324,6 +324,7 @@ countryEmissions.countries.forEach((country) => {
   const path = document.createElementNS(svgNamespace, 'path');
   path.setAttribute('d', country.path);
   path.setAttribute('class', 'emissions-country');
+  path.setAttribute('data-country-code', country.code);
   path.setAttribute('fill', emissionsColor(country.emissions));
   path.setAttribute('fill-rule', 'evenodd');
   path.setAttribute('tabindex', '0');
@@ -341,6 +342,68 @@ countryEmissions.countries.forEach((country) => {
     }
   });
   emissionsMap.appendChild(path);
+});
+
+const rankedCountries = countryEmissions.countries
+  .filter((country) => country.emissions !== null && country.emissions > 0 && country.code !== 'ATA')
+  .sort((a, b) => a.emissions - b.emissions);
+const emitterRankings = {
+  top: rankedCountries.slice(-10).reverse(),
+  lowest: rankedCountries.slice(0, 10),
+};
+const emitterFilterButtons = document.querySelectorAll('[data-emissions-filter]');
+const emitterRankingPanel = document.querySelector('#emissions-ranking');
+const emitterRankingTitle = document.querySelector('#emissions-ranking-title');
+const emitterRankingList = document.querySelector('#emissions-ranking-list');
+const emitterMapLayout = document.querySelector('#emissions-map-layout');
+let activeEmitterFilter = null;
+
+function renderEmitterRanking(filter) {
+  if (!filter) {
+    emitterRankingPanel.hidden = true;
+    emitterRankingList.replaceChildren();
+    return;
+  }
+
+  const rankingTitle = filter === 'top' ? 'Top 10 emitters' : 'Lowest 10 emitters';
+  emitterRankingTitle.textContent = `${rankingTitle} / ${countryEmissions.year}`;
+  emitterRankingList.replaceChildren(...emitterRankings[filter].map((country) => {
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    const value = document.createElement('strong');
+    name.textContent = country.name;
+    value.textContent = `${formatMegatonnes.format(country.emissions / 1_000_000)} Mt CO₂`;
+    item.append(name, value);
+    return item;
+  }));
+  emitterRankingPanel.hidden = false;
+}
+
+function updateEmitterFilter(filter) {
+  activeEmitterFilter = activeEmitterFilter === filter ? null : filter;
+  const activeRanking = activeEmitterFilter ? emitterRankings[activeEmitterFilter] : null;
+  const highlightedCountries = activeRanking
+    ? new Set(activeRanking.map((country) => country.code))
+    : null;
+  emitterMapLayout.classList.toggle('has-ranking', Boolean(activeRanking));
+
+  emissionsMap.querySelectorAll('.emissions-country').forEach((path) => {
+    const isMuted = highlightedCountries
+      && !highlightedCountries.has(path.getAttribute('data-country-code'));
+    path.classList.toggle('is-muted', Boolean(isMuted));
+  });
+
+  emitterFilterButtons.forEach((button) => {
+    const isActive = button.dataset.emissionsFilter === activeEmitterFilter;
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
+
+  renderEmitterRanking(activeRanking ? activeEmitterFilter : null);
+}
+
+emitterFilterButtons.forEach((button) => {
+  button.addEventListener('click', () => updateEmitterFilter(button.dataset.emissionsFilter));
 });
 
 const signalDetails = {
@@ -361,9 +424,9 @@ const signalDetails = {
   },
 };
 
-document.querySelectorAll('.signal-control').forEach((button) => {
+document.querySelectorAll('.signal-controls .signal-control').forEach((button) => {
   button.addEventListener('click', () => {
-    document.querySelectorAll('.signal-control').forEach((item) => {
+    document.querySelectorAll('.signal-controls .signal-control').forEach((item) => {
       item.classList.remove('active');
       item.setAttribute('aria-pressed', 'false');
     });

@@ -137,32 +137,60 @@ button {
 }
 
 .warming-link {
-  width: min(410px, 100%);
+  width: min(440px, 100%);
   margin-top: 46px;
   display: grid;
-  grid-template-columns: 92px 1fr 24px;
+  grid-template-columns: 100px minmax(0, 1fr) 52px;
   align-items: center;
   border-top: 1px solid rgba(255, 255, 255, 0.24);
   border-bottom: 1px solid rgba(255, 255, 255, 0.24);
-  padding: 15px 0;
+  gap: 12px;
+  padding: 16px 10px;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.warming-link:hover,
+.warming-link:focus-visible {
+  background: rgba(218, 245, 107, 0.09);
+  border-color: var(--lime);
+}
+
+.warming-link:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
 }
 
 .warming-link strong {
   font-family: Georgia, serif;
-  font-size: 2.15rem;
+  font-size: 2.5rem;
   color: var(--lime);
   font-weight: 400;
 }
 
 .warming-link span {
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   line-height: 1.55;
   color: var(--mint);
 }
 
 .warming-link b {
-  color: var(--lime);
-  font-size: 1.15rem;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--forest-deep);
+  font-size: 1.65rem;
+  font-weight: 500;
+  line-height: 1;
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.warming-link:hover b,
+.warming-link:focus-visible b {
+  transform: translate(3px, -3px);
+  background: var(--white);
 }
 
 .globe-panel {
@@ -360,8 +388,38 @@ button {
   color: var(--ink);
 }
 
+.emissions-map-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 72px;
+  margin-bottom: 18px;
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.emissions-map-controls .signal-control {
+  min-width: 0;
+  padding: 12px;
+}
+
+.emissions-map-controls .signal-control:last-child {
+  border-right: 0;
+}
+
+.emissions-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.emissions-map-layout.has-ranking {
+  grid-template-columns: minmax(240px, 0.42fr) minmax(0, 1fr);
+}
+
 .emissions-map-wrap {
   display: flex;
+  min-width: 0;
   justify-content: center;
   overflow: hidden;
   background: #dce8e5;
@@ -373,12 +431,68 @@ button {
   height: auto;
 }
 
+.emissions-ranking {
+  padding: 20px 24px;
+  background: var(--mint);
+}
+
+.emissions-ranking[hidden] {
+  display: none;
+}
+
+.emissions-ranking h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.emissions-ranking ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 12px 0 0;
+  padding-left: 28px;
+}
+
+.emissions-ranking li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+
+.emissions-ranking li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.emissions-ranking li::marker {
+  color: #668076;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+}
+
+.emissions-ranking li strong {
+  color: #557267;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .emissions-country {
   cursor: pointer;
   stroke: var(--white);
   stroke-width: 0.65;
   vector-effect: non-scaling-stroke;
-  transition: filter 140ms ease;
+  transition: filter 140ms ease, opacity 180ms ease;
+}
+
+.emissions-country.is-muted {
+  opacity: 0.16;
 }
 
 .emissions-country:hover,
@@ -674,6 +788,23 @@ button {
 
   .warming-link {
     margin-top: 34px;
+    grid-template-columns: minmax(84px, 0.35fr) minmax(0, 1fr) 44px;
+    gap: 8px;
+    padding: 14px 6px;
+  }
+
+  .warming-link strong {
+    font-size: 2.2rem;
+  }
+
+  .warming-link span {
+    font-size: 0.78rem;
+  }
+
+  .warming-link b {
+    width: 42px;
+    height: 42px;
+    font-size: 1.45rem;
   }
 
   .globe-panel {
@@ -733,6 +864,23 @@ button {
   .emissions-map-card {
     margin-inline: -20px;
     padding: 12px;
+  }
+
+  .emissions-map-controls {
+    min-height: 68px;
+  }
+
+  .emissions-map-controls .signal-control {
+    padding: 10px 6px;
+    font-size: 0.64rem;
+  }
+
+  .emissions-map-layout.has-ranking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .emissions-ranking {
+    padding: 16px;
   }
 
   .emissions-map-footer {

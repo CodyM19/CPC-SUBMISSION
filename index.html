@@ -38,7 +38,7 @@
             rel="noreferrer"
           >
             <strong>1.1°C</strong>
-            <span>Global warming in 2011–2020<br />vs. 1850–1900</span>
+            <span>Warming has risen over time, reaching 1.1°C above 1850–1900 levels in 2011–2020.</span>
             <b aria-hidden="true">↗</b>
           </a>
         </div>
@@ -86,18 +86,40 @@
         </div>
 
         <div class="emissions-map-card">
-          <div class="emissions-map-wrap">
-            <svg
-              id="emissions-map"
-              viewBox="0 0 960 480"
-              role="img"
-              aria-labelledby="emissions-map-title emissions-map-description"
+          <div class="emissions-map-controls" role="group" aria-label="Filter map by emissions ranking">
+            <button class="signal-control" type="button" data-emissions-filter="top" aria-pressed="false">
+              Top 10 emitters
+            </button>
+            <button class="signal-control" type="button" data-emissions-filter="lowest" aria-pressed="false">
+              Lowest 10 emitters
+            </button>
+          </div>
+
+          <div class="emissions-map-layout" id="emissions-map-layout">
+            <section
+              class="emissions-ranking"
+              id="emissions-ranking"
+              aria-live="polite"
+              aria-labelledby="emissions-ranking-title"
+              hidden
             >
-              <title id="emissions-map-title">Annual CO₂ emissions by country in 2025</title>
-              <desc id="emissions-map-description">
-                Countries are shaded by total annual emissions. Focus or select a country for its value.
-              </desc>
-            </svg>
+              <h3 id="emissions-ranking-title"></h3>
+              <ol id="emissions-ranking-list"></ol>
+            </section>
+
+            <div class="emissions-map-wrap">
+              <svg
+                id="emissions-map"
+                viewBox="0 0 960 480"
+                role="img"
+                aria-labelledby="emissions-map-title emissions-map-description"
+              >
+                <title id="emissions-map-title">Annual CO₂ emissions by country in 2025</title>
+                <desc id="emissions-map-description">
+                  Countries are shaded by total annual emissions. Focus or select a country for its value.
+                </desc>
+              </svg>
+            </div>
           </div>
 
           <div class="emissions-map-footer">
