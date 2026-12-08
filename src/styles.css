@@ -740,6 +740,62 @@ button {
   letter-spacing: 0.08em;
 }
 
+.sources-section {
+  padding: 0 6.5vw 52px;
+  background: var(--forest-deep);
+  color: var(--white);
+}
+
+.sources-inner {
+  padding-top: 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sources-inner h2 {
+  margin: 0 0 22px;
+  font-family: Georgia, serif;
+  font-size: clamp(1.8rem, 2.5vw, 2.4rem);
+  font-weight: 400;
+}
+
+.sources-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 36px;
+  max-width: 1120px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources-list li {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding-left: 14px;
+  border-left: 2px solid rgba(218, 245, 107, 0.65);
+}
+
+.sources-list a {
+  color: var(--lime);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sources-list a:hover,
+.sources-list a:focus-visible {
+  color: var(--white);
+}
+
+.sources-list li span {
+  color: #b7cfc2;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
 @media (max-width: 980px) {
   .hero {
     min-height: auto;
@@ -949,5 +1005,18 @@ button {
     align-items: flex-start;
     flex-direction: column;
     gap: 28px;
+  }
+
+  .sources-section {
+    padding: 0 20px 36px;
+  }
+
+  .sources-inner {
+    padding-top: 26px;
+  }
+
+  .sources-list {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 }
