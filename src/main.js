@@ -100,7 +100,11 @@ function createEarthTextures() {
       const mountains = isLand ? ridgeStrength(longitude, latitude) : 0;
       const offset = index * 4;
 
-      if (isLand) {
+      if (isLand && latitude < -60) {
+        image.data[offset] = 245;
+        image.data[offset + 1] = 249;
+        image.data[offset + 2] = 250;
+      } else if (isLand) {
         const elevation = broad * 0.38 + detail * 0.32 + fine * 0.18 + mountains * 0.48;
         const latitudeTint = THREE.MathUtils.clamp((lat - 0.43) * 1.5, 0, 1);
         const base = elevation > 0.32 ? [151, 165, 112] : [79, 133, 87];
