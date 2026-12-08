@@ -380,6 +380,26 @@ button {
   line-height: 1.6;
 }
 
+.climate-context-title {
+  max-width: 900px;
+  margin: 42px 0 12px;
+  color: var(--lime);
+  font-family: Georgia, serif;
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.climate-context {
+  max-width: 900px;
+  margin: 0;
+  padding-left: 22px;
+  border-left: 2px solid var(--lime);
+  color: var(--mint);
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  line-height: 1.7;
+}
+
 .emissions-map-card {
   margin-inline: -6.5vw;
   padding: clamp(16px, 3vw, 34px);
@@ -859,6 +879,14 @@ button {
 
   .emissions-intro {
     margin-top: 16px;
+  }
+
+  .climate-context-title {
+    margin-top: 32px;
+  }
+
+  .climate-context {
+    padding-left: 16px;
   }
 
   .emissions-map-card {
