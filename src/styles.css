@@ -74,10 +74,6 @@ button {
   letter-spacing: 0.11em;
 }
 
-.nav-toggle {
-  display: none;
-}
-
 .nav a {
   padding: 12px 0;
   border-bottom: 1px solid transparent;
@@ -868,71 +864,16 @@ button {
     height: 76px;
   }
 
-  .nav-toggle {
-    width: 44px;
-    height: 44px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    padding: 0;
-    border: 1px solid rgba(218, 245, 107, 0.55);
-    background: transparent;
-    color: var(--lime);
-    cursor: pointer;
-  }
-
-  .nav-toggle:focus-visible {
-    outline: 2px solid var(--lime);
-    outline-offset: 3px;
-  }
-
-  .nav-toggle span {
-    width: 20px;
-    height: 2px;
-    background: currentColor;
-    transition: transform 160ms ease, opacity 160ms ease;
-  }
-
-  .topbar.menu-open .nav-toggle span:first-child {
-    transform: translateY(7px) rotate(45deg);
-  }
-
-  .topbar.menu-open .nav-toggle span:nth-child(2) {
-    opacity: 0;
-  }
-
-  .topbar.menu-open .nav-toggle span:last-child {
-    transform: translateY(-7px) rotate(-45deg);
-  }
-
   .nav {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    display: none;
-    flex-direction: column;
-    gap: 0;
-    padding: 6px 20px 14px;
-    background: var(--forest);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 14px 28px rgba(4, 27, 20, 0.28);
-  }
-
-  .topbar.menu-open .nav {
-    display: flex;
+    gap: 14px;
   }
 
   .nav a {
-    padding: 14px 0;
-    font-size: 0.72rem;
-    border-bottom-color: rgba(255, 255, 255, 0.1);
+    font-size: 0.64rem;
   }
 
-  .nav a:last-child {
-    border-bottom: 0;
+  .nav a:first-child {
+    display: none;
   }
 
   .hero {
