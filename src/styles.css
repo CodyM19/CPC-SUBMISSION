@@ -857,7 +857,7 @@ button {
   }
 
   #emissions-map {
-    width: min(100%, 86vh);
+    width: min(100%, 90vh);
   }
 
   .emissions-ranking {
