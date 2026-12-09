@@ -289,9 +289,14 @@ const markerObjects = markerData.map((marker) => {
   group.add(dot);
   globeGroup.add(group);
 
-  const label = document.createElement('span');
+  const label = document.createElement('button');
+  label.type = 'button';
   label.className = 'marker-label';
   label.textContent = marker.number;
+  label.dataset.signal = marker.id;
+  label.setAttribute('aria-label', `Show ${marker.label.toLowerCase()} climate signal`);
+  label.setAttribute('aria-pressed', 'false');
+  label.disabled = true;
   markerLayer.appendChild(label);
   marker.labelElement = label;
   return { ...marker, ring, group, label };
@@ -424,19 +429,49 @@ const signalDetails = {
   },
 };
 
-document.querySelectorAll('.signal-controls .signal-control').forEach((button) => {
-  button.addEventListener('click', () => {
-    document.querySelectorAll('.signal-controls .signal-control').forEach((item) => {
-      item.classList.remove('active');
-      item.setAttribute('aria-pressed', 'false');
-    });
-    button.classList.add('active');
-    button.setAttribute('aria-pressed', 'true');
+const signalButtons = [...document.querySelectorAll('.signal-controls .signal-control')];
+const signalNumber = document.querySelector('#signal-number');
+const signalKicker = document.querySelector('#signal-kicker');
+const signalText = document.querySelector('#signal-text');
+let activeSignalIndex = 0;
 
-    const detail = signalDetails[button.dataset.signal];
-    document.querySelector('#signal-number').textContent = detail.number;
-    document.querySelector('#signal-kicker').textContent = detail.title;
-    document.querySelector('#signal-text').textContent = detail.text;
+function showSignal(index) {
+  const button = signalButtons[index];
+  const detail = signalDetails[button.dataset.signal];
+
+  signalButtons.forEach((item, itemIndex) => {
+    const isActive = itemIndex === index;
+    item.classList.toggle('active', isActive);
+    item.setAttribute('aria-pressed', String(isActive));
+  });
+  markerObjects.forEach((marker) => {
+    const isActive = marker.id === button.dataset.signal;
+    marker.labelElement.classList.toggle('active', isActive);
+    marker.labelElement.setAttribute('aria-pressed', String(isActive));
+  });
+
+  signalNumber.textContent = detail.number;
+  signalKicker.textContent = detail.title;
+  signalText.textContent = detail.text;
+  activeSignalIndex = index;
+}
+
+const signalCycleInterval = window.setInterval(() => {
+  showSignal((activeSignalIndex + 1) % signalButtons.length);
+}, 5000);
+
+signalButtons.forEach((button, index) => {
+  button.addEventListener('click', () => {
+    window.clearInterval(signalCycleInterval);
+    showSignal(index);
+  });
+});
+
+markerObjects.forEach((marker) => {
+  const signalIndex = signalButtons.findIndex((button) => button.dataset.signal === marker.id);
+  marker.labelElement.addEventListener('click', () => {
+    window.clearInterval(signalCycleInterval);
+    showSignal(signalIndex);
   });
 });
 
@@ -546,6 +581,7 @@ const animate = () => {
       && projected.y > -1.05
       && projected.y < 1.05;
     marker.labelElement.classList.toggle('visible', visible);
+    marker.labelElement.disabled = !visible;
   });
 
   renderer.render(scene, camera);
