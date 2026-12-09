@@ -5,6 +5,39 @@ import landData from './land-outlines.json';
 
 const host = document.querySelector('#canvas-target');
 const markerLayer = document.querySelector('#marker-labels');
+const topbar = document.querySelector('.topbar');
+const navToggle = topbar.querySelector('.nav-toggle');
+const navigation = topbar.querySelector('.nav');
+
+function closeNavigation() {
+  topbar.classList.remove('menu-open');
+  navToggle.setAttribute('aria-expanded', 'false');
+  navToggle.setAttribute('aria-label', 'Open navigation menu');
+}
+
+navToggle.addEventListener('click', () => {
+  const isExpanded = navToggle.getAttribute('aria-expanded') === 'true';
+  topbar.classList.toggle('menu-open', !isExpanded);
+  navToggle.setAttribute('aria-expanded', String(!isExpanded));
+  navToggle.setAttribute('aria-label', isExpanded ? 'Open navigation menu' : 'Close navigation menu');
+});
+
+topbar.querySelectorAll('a').forEach((link) => {
+  link.addEventListener('click', closeNavigation);
+});
+
+document.addEventListener('click', (event) => {
+  if (navToggle.getAttribute('aria-expanded') === 'true' && !topbar.contains(event.target)) {
+    closeNavigation();
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+    closeNavigation();
+    navToggle.focus();
+  }
+});
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
