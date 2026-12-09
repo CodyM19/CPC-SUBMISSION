@@ -824,12 +824,12 @@ button {
 
 @media (min-width: 981px) {
   .emissions-section {
-    padding: clamp(24px, 3.5vh, 38px) 6.5vw 18px;
+    padding: clamp(12px, 1.8vh, 18px) 6.5vw 12px;
   }
 
   .emissions-heading {
     gap: 20px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     padding-bottom: 12px;
   }
 
@@ -843,12 +843,12 @@ button {
   }
 
   .emissions-map-card {
-    padding: clamp(12px, 1.3vw, 18px);
+    padding: clamp(10px, 1vw, 14px);
   }
 
   .emissions-map-controls {
     min-height: 48px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
 
   .emissions-map-layout.has-ranking {
@@ -857,7 +857,7 @@ button {
   }
 
   #emissions-map {
-    width: min(100%, 90vh);
+    width: min(100%, 96vh);
   }
 
   .emissions-ranking {
@@ -886,7 +886,7 @@ button {
   .emissions-map-footer {
     grid-template-columns: minmax(0, 1fr) minmax(200px, 240px);
     gap: 12px;
-    margin-top: 12px;
+    margin-top: 8px;
   }
 
   .emissions-detail {
@@ -899,7 +899,7 @@ button {
   }
 
   .emissions-source {
-    margin-top: 10px;
+    margin-top: 8px;
     font-size: 0.62rem;
     line-height: 1.35;
   }
