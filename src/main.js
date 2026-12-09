@@ -5,6 +5,34 @@ import landData from './land-outlines.json';
 
 const host = document.querySelector('#canvas-target');
 const markerLayer = document.querySelector('#marker-labels');
+const navigation = document.querySelector('#main-navigation');
+const navigationToggle = document.querySelector('.nav-toggle');
+
+function setNavigationOpen(isOpen) {
+  navigation.classList.toggle('open', isOpen);
+  navigationToggle.setAttribute('aria-expanded', String(isOpen));
+  navigationToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+}
+
+navigationToggle.addEventListener('click', () => {
+  const isOpen = navigationToggle.getAttribute('aria-expanded') === 'true';
+  setNavigationOpen(!isOpen);
+});
+
+navigation.querySelectorAll('a').forEach((link) => {
+  link.addEventListener('click', () => setNavigationOpen(false));
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && navigationToggle.getAttribute('aria-expanded') === 'true') {
+    setNavigationOpen(false);
+    navigationToggle.focus();
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 680) setNavigationOpen(false);
+});
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
